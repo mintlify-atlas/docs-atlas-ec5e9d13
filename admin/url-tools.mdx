@@ -1,0 +1,545 @@
+---
+title: URL Tools
+description: Manage URL shortener and redirects in the LaraCMS admin panel
+---
+
+The URL Tools suite provides two powerful features for managing links: a URL shortener for creating memorable short links and a redirect manager for SEO and site migration.
+
+## Permission Requirements
+
+<Info>
+  URL Tools require the `access.admin.panel` permission. All routes are protected by authentication, email verification, and permission middleware.
+</Info>
+
+## URL Tools Routes
+
+Both tools are accessible from the admin panel:
+
+```php
+// routes/web.php:76-80
+// URL Shortener
+Route::get('/url-shortener', [URLShortener::class, 'index'])->name('url.short');
+
+// URL Redirect
+Route::get('/url-redirect', [URLRedirect::class, 'index'])->name('url.redirect');
+```
+
+## URL Shortener
+
+Create short, memorable links for marketing campaigns and social media.
+
+### Accessing the URL Shortener
+
+Navigate to `/admin/url-shortener` to manage short URLs.
+
+```php
+// app/Http/Controllers/Admin/URLShortener.php:8-17
+class URLShortener extends Controller
+{
+    /**
+     * Display the URL shortener management page.
+     */
+    public function index()
+    {
+        return view('admin.url-short');
+    }
+}
+```
+
+### URL Shortener Features
+
+<CardGroup cols={2}>
+  <Card title="Create Short Links" icon="link">
+    Generate short URLs for long destination links
+  </Card>
+  <Card title="Custom Slugs" icon="pen">
+    Create memorable custom short codes
+  </Card>
+  <Card title="Link Management" icon="list">
+    View and manage all your short links
+  </Card>
+  <Card title="Click Tracking" icon="chart-line">
+    Track click analytics for each link
+  </Card>
+</CardGroup>
+
+### Link Model
+
+Short links are stored using the Link model:
+
+```php
+// app/Models/Link.php:8-16
+class Link extends Model
+{
+    protected $guarded = [];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+```
+
+### Creating Short URLs
+
+Use the URL Shortener Livewire component to create links.
+
+<Steps>
+  <Step title="Access URL Shortener">
+    Navigate to `/admin/url-shortener`
+  </Step>
+  <Step title="Enter Destination URL">
+    Provide the full URL you want to shorten
+  </Step>
+  <Step title="Choose Short Code">
+    Auto-generate or create a custom slug
+  </Step>
+  <Step title="Save Link">
+    Link is created and assigned to your user account
+  </Step>
+  <Step title="Copy Short URL">
+    Use the generated short URL in your campaigns
+  </Step>
+</Steps>
+
+### Livewire URL Shortener Component
+
+```php
+// app/Livewire/Admin/URLShortener.php:8-13
+class URLShortener extends Component
+{
+    public function render()
+    {
+        return view('livewire.admin.u-r-l-shortener');
+    }
+}
+```
+
+### Use Cases for URL Shortener
+
+<AccordionGroup>
+  <Accordion title="Social Media Marketing">
+    Share clean, short links on Twitter, Instagram, and other platforms with character limits.
+  </Accordion>
+
+  <Accordion title="Email Campaigns">
+    Create trackable links for email marketing campaigns to measure engagement.
+  </Accordion>
+
+  <Accordion title="Print Materials">
+    Use memorable short URLs on business cards, flyers, and print advertisements.
+  </Accordion>
+
+  <Accordion title="QR Codes">
+    Generate QR codes from short URLs for offline-to-online marketing.
+  </Accordion>
+
+  <Accordion title="Affiliate Links">
+    Mask and track affiliate URLs with branded short links.
+  </Accordion>
+</AccordionGroup>
+
+## URL Redirects
+
+Manage URL redirects for SEO, site migrations, and broken link fixes.
+
+### Accessing URL Redirects
+
+Navigate to `/admin/url-redirect` to manage redirects.
+
+```php
+// app/Http/Controllers/Admin/URLRedirect.php:8-17
+class URLRedirect extends Controller
+{
+    /**
+     * Display the URL redirect management page.
+     */
+    public function index()
+    {
+        return view('admin.url-redirect');
+    }
+}
+```
+
+### URL Redirect Features
+
+<CardGroup cols={2}>
+  <Card title="301 Redirects" icon="arrow-right">
+    Permanent redirects for moved content
+  </Card>
+  <Card title="302 Redirects" icon="arrows-rotate">
+    Temporary redirects for maintenance
+  </Card>
+  <Card title="Bulk Management" icon="layer-group">
+    Manage multiple redirects efficiently
+  </Card>
+  <Card title="SEO Preservation" icon="magnifying-glass">
+    Maintain search engine rankings during migrations
+  </Card>
+</CardGroup>
+
+### Creating Redirects
+
+<Steps>
+  <Step title="Access Redirect Manager">
+    Navigate to `/admin/url-redirect`
+  </Step>
+  <Step title="Enter Source URL">
+    Provide the old URL path (e.g., `/old-page`)
+  </Step>
+  <Step title="Enter Destination URL">
+    Specify where users should be redirected
+  </Step>
+  <Step title="Choose Redirect Type">
+    Select 301 (permanent) or 302 (temporary)
+  </Step>
+  <Step title="Save Redirect">
+    Redirect is activated immediately
+  </Step>
+</Steps>
+
+### Livewire URL Redirect Component
+
+```php
+// app/Livewire/Admin/URLRedirect.php:8-13
+class URLRedirect extends Component
+{
+    public function render()
+    {
+        return view('livewire.admin.u-r-l-redirect');
+    }
+}
+```
+
+### Redirect Types
+
+<Info>
+  **301 vs 302 Redirects**
+  
+  - **301 Permanent**: Use when content has permanently moved. Search engines transfer ranking signals to the new URL.
+  
+  - **302 Temporary**: Use for temporary changes, A/B testing, or maintenance. Search engines keep ranking signals on the original URL.
+</Info>
+
+### Use Cases for URL Redirects
+
+<AccordionGroup>
+  <Accordion title="Site Migration">
+    Redirect old URLs to new structure when redesigning your site:
+    - `/blog/2024/01/post-title` → `/posts/post-title`
+    - `/products/category/item` → `/shop/item`
+    - Preserve SEO rankings and user bookmarks
+  </Accordion>
+
+  <Accordion title="Fixing Broken Links">
+    Repair 404 errors found in search console:
+    - Monitor 404 errors in analytics
+    - Create redirects to relevant content
+    - Improve user experience
+    - Recover lost link equity
+  </Accordion>
+
+  <Accordion title="Domain Changes">
+    Redirect old domain to new domain:
+    - Set up domain-level redirects
+    - Preserve all SEO value
+    - Update DNS and hosting settings
+    - Monitor redirect chains
+  </Accordion>
+
+  <Accordion title="Content Consolidation">
+    Merge similar content:
+    - Redirect duplicate pages to canonical version
+    - Combine thin content into comprehensive pages
+    - Eliminate keyword cannibalization
+  </Accordion>
+
+  <Accordion title="Campaign URLs">
+    Create memorable campaign URLs:
+    - `/holiday-sale` → `/products?campaign=holiday2024`
+    - `/webinar` → `/events/register/webinar-title`
+    - Easy to remember and share
+  </Accordion>
+</AccordionGroup>
+
+## URL Management Workflows
+
+### Short URL Workflow
+
+<Steps>
+  <Step title="Plan Your Links">
+    Identify which long URLs need shortening for campaigns
+  </Step>
+  <Step title="Create Custom Slugs">
+    Design memorable, brand-aligned short codes
+  </Step>
+  <Step title="Implement Tracking">
+    Add UTM parameters to destination URLs for analytics
+  </Step>
+  <Step title="Test Links">
+    Verify all short URLs redirect correctly before launch
+  </Step>
+  <Step title="Monitor Performance">
+    Track click rates and engagement metrics
+  </Step>
+</Steps>
+
+### Redirect Management Workflow
+
+<Steps>
+  <Step title="Identify Broken Links">
+    Review Google Search Console for 404 errors
+  </Step>
+  <Step title="Map Old to New URLs">
+    Create a spreadsheet mapping old URLs to new destinations
+  </Step>
+  <Step title="Implement Redirects">
+    Add redirects in the admin panel
+  </Step>
+  <Step title="Choose Redirect Type">
+    Use 301 for permanent moves, 302 for temporary
+  </Step>
+  <Step title="Test Redirects">
+    Verify each redirect works correctly
+  </Step>
+  <Step title="Monitor Crawl Errors">
+    Check that 404 errors decrease in Search Console
+  </Step>
+</Steps>
+
+## Technical Implementation
+
+### Frontend Catch-All Route
+
+Short URLs and redirects can use a catch-all route:
+
+```php
+// routes/web.php:115-116 (commented out)
+// Route::get('{link:slug}', RedirectToURL::class)->name('redirect');
+```
+
+<Note>
+  The catch-all route is commented out by default to avoid conflicts with CMS dynamic pages. Enable it carefully based on your URL structure.
+</Note>
+
+### Link Resolution Priority
+
+1. Exact route matches (defined routes)
+2. Short URLs (if catch-all enabled)
+3. Redirects (if catch-all enabled)
+4. CMS dynamic pages
+5. 404 Not Found
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Short URL Naming">
+    Create effective short URLs:
+    - Keep slugs short (5-15 characters)
+    - Use lowercase letters and numbers
+    - Make them memorable and relevant
+    - Avoid confusing characters (0/O, 1/l)
+    - Consider your brand in the slug
+  </Accordion>
+
+  <Accordion title="Redirect Chains">
+    Avoid redirect chains:
+    - Bad: A → B → C (multiple redirects)
+    - Good: A → C (direct redirect)
+    - Update old redirects when destinations change
+    - Regularly audit redirect paths
+  </Accordion>
+
+  <Accordion title="Testing Redirects">
+    Always test before going live:
+    - Test in incognito/private browsing
+    - Verify HTTP status codes (301/302)
+    - Check mobile and desktop
+    - Test with and without trailing slashes
+    - Clear browser cache between tests
+  </Accordion>
+
+  <Accordion title="Documentation">
+    Document your URL strategy:
+    - Maintain a spreadsheet of all short URLs
+    - Document redirect mappings
+    - Note the reason for each redirect
+    - Track creation dates and campaign associations
+  </Accordion>
+</AccordionGroup>
+
+## Analytics Integration
+
+### Tracking Short URLs
+
+Add UTM parameters to track campaign performance:
+
+```
+Destination URL: https://yoursite.com/product?utm_source=twitter&utm_medium=social&utm_campaign=summer_sale
+Short URL: yoursite.com/summer
+```
+
+### Google Analytics Setup
+
+1. Configure Goals in Google Analytics
+2. Create Custom Campaigns with UTM parameters
+3. Monitor Short URL click-through rates
+4. Track conversion funnels from short URLs
+
+### Recommended Analytics Events
+
+- Short URL clicks
+- Redirect hits
+- 404 errors
+- Broken link reports
+
+## SEO Considerations
+
+<Warning>
+  **Important SEO Guidelines**
+  
+  - Always use 301 redirects for permanently moved content
+  - Avoid redirect chains (max 1-2 hops)
+  - Update internal links instead of relying on redirects
+  - Monitor Google Search Console for redirect issues
+  - Keep redirect list maintainable (remove old, unused redirects)
+</Warning>
+
+### 301 Redirect Impact
+
+- Passes 90-99% of link equity
+- Tells search engines the move is permanent
+- Updates search results over time
+- Required for site migrations
+
+### 302 Redirect Impact
+
+- Does not pass full link equity
+- Search engines keep indexing the original URL
+- Use for temporary changes only
+- Good for A/B testing
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Redirect Not Working">
+    If redirects aren't working:
+    - Check the catch-all route is enabled
+    - Verify no conflicting routes exist
+    - Clear application cache: `php artisan cache:clear`
+    - Check route priority in `web.php`
+    - Test without browser cache
+  </Accordion>
+
+  <Accordion title="Redirect Loops">
+    If you encounter redirect loops:
+    - Check destination doesn't redirect back to source
+    - Review all redirects in the chain
+    - Ensure no circular dependencies
+    - Clear browser cache and cookies
+    - Test in incognito mode
+  </Accordion>
+
+  <Accordion title="Short URLs Conflict with Pages">
+    If short URLs conflict with pages:
+    - Use a distinct prefix (e.g., `/go/slug`)
+    - Move short URLs to subdomain (e.g., `go.yoursite.com`)
+    - Carefully order routes in `web.php`
+    - Document reserved slugs
+  </Accordion>
+
+  <Accordion title="Wrong Redirect Type">
+    If you used the wrong redirect type:
+    - Update the redirect from 302 to 301 (or vice versa)
+    - Clear CDN cache if applicable
+    - Request re-crawl in Google Search Console
+    - Monitor search rankings for changes
+  </Accordion>
+</AccordionGroup>
+
+## Advanced Features
+
+### Bulk Redirect Import
+
+For site migrations, consider building bulk import:
+
+```php
+// Example: Import redirects from CSV
+// old_url,new_url,redirect_type
+// /old-page,/new-page,301
+```
+
+### Custom Short Domain
+
+Use a custom domain for short URLs:
+
+1. Register a short domain (e.g., `ysite.co`)
+2. Point domain to your Laravel app
+3. Configure domain in settings
+4. Generate branded short links
+
+### Link Expiration
+
+Add expiration dates to short URLs:
+
+- Set expiration date on creation
+- Automatically disable expired links
+- Redirect to fallback page after expiration
+- Useful for time-sensitive campaigns
+
+## Security Considerations
+
+<Warning>
+  **Security Best Practices**
+  
+  - Validate all destination URLs
+  - Prevent open redirects to external sites
+  - Implement rate limiting on short URLs
+  - Monitor for abuse (spam, phishing)
+  - Log all redirect access for auditing
+</Warning>
+
+### Preventing Abuse
+
+- Require authentication for link creation
+- Implement CAPTCHA for public shorteners
+- Monitor unusual click patterns
+- Block malicious destination domains
+- Set usage quotas per user
+
+## Performance Optimization
+
+### Caching Strategies
+
+- Cache redirect mappings in Redis/Memcached
+- Use route caching for production
+- Implement CDN-level redirects for high traffic
+- Pre-load common redirects
+
+### Database Optimization
+
+- Index slug columns for fast lookups
+- Archive old, unused redirects
+- Paginate large redirect lists
+- Use database query caching
+
+## Multi-Tenant Considerations
+
+As a SaaS platform:
+
+- **Tenant Isolation**: Each tenant has separate short URLs and redirects
+- **Custom Domains**: Support tenant-specific short domains
+- **Usage Limits**: Enforce per-tenant link quotas
+- **Analytics**: Provide tenant-level click analytics
+- **Branding**: Allow custom short URL prefixes per tenant
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Dashboard Overview" icon="gauge" href="/admin/dashboard">
+    Return to the admin dashboard
+  </Card>
+  <Card title="Blog Management" icon="newspaper" href="/admin/blog-management">
+    Learn about content management
+  </Card>
+</CardGroup>

@@ -1,0 +1,256 @@
+---
+title: 'Post Model'
+description: 'Blog post model with categories, tags, and user relationships'
+---
+
+## Overview
+
+The `Post` model represents blog posts in LaraCMS. It supports categorization through blog categories, tagging system, and maintains author relationships.
+
+**Namespace:** `App\Models\Post`
+
+**Extends:** `Illuminate\Database\Eloquent\Model`
+
+## Properties
+
+### Fillable Attributes
+
+<ParamField path="user_id" type="integer" required>
+  The ID of the user who created the post (author)
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  The post title
+</ParamField>
+
+<ParamField path="body" type="text" required>
+  The main content of the post
+</ParamField>
+
+<ParamField path="slug" type="string" required>
+  URL-friendly version of the title for routing
+</ParamField>
+
+<ParamField path="post_image" type="string">
+  Path or URL to the post's featured image
+</ParamField>
+
+## Relationships
+
+### user()
+
+**Type:** `belongsTo`
+
+**Related Model:** `App\Models\User`
+
+**Description:** Returns the user (author) who created this post.
+
+```php
+public function user()
+{
+    return $this->belongsTo(User::class);
+}
+```
+
+**Example:**
+
+```php
+$post = Post::find(1);
+$author = $post->user;
+echo $author->name; // "John Doe"
+```
+
+### blogCategories()
+
+**Type:** `belongsToMany`
+
+**Related Model:** `App\Models\BlogCategory`
+
+**Pivot Table:** `blog_category_post`
+
+**Description:** Returns all blog categories assigned to this post. A post can belong to multiple categories.
+
+```php
+public function blogCategories()
+{
+    return $this->belongsToMany(BlogCategory::class, 'blog_category_post');
+}
+```
+
+**Example:**
+
+```php
+$post = Post::find(1);
+$categories = $post->blogCategories;
+
+foreach ($categories as $category) {
+    echo $category->name;
+}
+```
+
+### tags()
+
+**Type:** `belongsToMany`
+
+**Related Model:** `App\Models\Tag`
+
+**Pivot Table:** `post_tag` (Laravel convention)
+
+**Description:** Returns all tags assigned to this post. Posts can have multiple tags for better organization and searchability.
+
+```php
+public function tags()
+{
+    return $this->belongsToMany(Tag::class);
+}
+```
+
+**Example:**
+
+```php
+$post = Post::find(1);
+$tags = $post->tags;
+
+foreach ($tags as $tag) {
+    echo $tag->name;
+}
+```
+
+## Usage Examples
+
+### Creating a Post
+
+```php
+use App\Models\Post;
+
+$post = Post::create([
+    'user_id' => auth()->id(),
+    'title' => 'Getting Started with Laravel',
+    'body' => 'This is a comprehensive guide...',
+    'slug' => 'getting-started-with-laravel',
+    'post_image' => '/images/laravel-guide.jpg',
+]);
+```
+
+### Assigning Categories
+
+```php
+$post = Post::find(1);
+
+// Attach single category
+$post->blogCategories()->attach($categoryId);
+
+// Attach multiple categories
+$post->blogCategories()->attach([1, 2, 3]);
+
+// Sync categories (replaces all existing)
+$post->blogCategories()->sync([1, 2, 3]);
+
+// Detach category
+$post->blogCategories()->detach($categoryId);
+```
+
+### Working with Tags
+
+```php
+$post = Post::find(1);
+
+// Attach tags
+$post->tags()->attach([1, 2, 3]);
+
+// Sync tags
+$post->tags()->sync([1, 2, 3, 4]);
+
+// Get tag names
+$tagNames = $post->tags->pluck('name')->toArray();
+```
+
+### Retrieving Posts with Relationships
+
+```php
+// Eager load relationships
+$posts = Post::with(['user', 'blogCategories', 'tags'])->get();
+
+// Get posts by category
+$category = BlogCategory::find(1);
+$posts = $category->posts;
+
+// Get posts by tag
+$tag = Tag::find(1);
+$posts = $tag->posts;
+
+// Get posts by author
+$user = User::find(1);
+$posts = $user->posts; // Note: This requires a posts() relationship in User model
+```
+
+### Filtering and Searching
+
+```php
+// Find post by slug
+$post = Post::where('slug', 'getting-started-with-laravel')->first();
+
+// Get recent posts
+$recentPosts = Post::orderBy('created_at', 'desc')
+    ->limit(10)
+    ->get();
+
+// Search posts by title
+$posts = Post::where('title', 'like', '%Laravel%')->get();
+
+// Get posts with specific category
+$posts = Post::whereHas('blogCategories', function($query) {
+    $query->where('name', 'Tutorial');
+})->get();
+
+// Get posts with specific tag
+$posts = Post::whereHas('tags', function($query) {
+    $query->where('name', 'PHP');
+})->get();
+```
+
+### Updating Posts
+
+```php
+$post = Post::find(1);
+
+$post->update([
+    'title' => 'Updated Title',
+    'body' => 'Updated content...',
+    'slug' => 'updated-title',
+]);
+
+// Update with categories
+$post->update(['title' => 'New Title']);
+$post->blogCategories()->sync([2, 3]);
+$post->tags()->sync([1, 4, 5]);
+```
+
+## Database Schema
+
+The posts table includes:
+
+- `id` - Primary key
+- `user_id` - Foreign key to users table
+- `title` - Post title
+- `body` - Post content (text)
+- `slug` - URL-friendly slug
+- `post_image` - Featured image path
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
+
+### Pivot Tables
+
+**blog_category_post:**
+- `blog_category_id` - Foreign key to blog_categories
+- `post_id` - Foreign key to posts
+
+**post_tag:**
+- `post_id` - Foreign key to posts
+- `tag_id` - Foreign key to tags
+
+## Related Models
+
+- [User](/api/models/user) - Post author
+- [BlogCategory](/api/models/blog-category) - Post categories
+- [Tag](/api/models/tag) - Post tags

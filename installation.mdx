@@ -1,0 +1,298 @@
+---
+title: Installation
+description: Install LaraCMS on your server or local development environment
+---
+
+## Requirements
+
+Before installing LaraCMS, ensure your server meets these requirements:
+
+- **PHP 8.4 or higher**
+- **Composer** - Dependency management for PHP
+- **Node.js & NPM** - For frontend asset compilation
+- **Database** - SQLite, MySQL, PostgreSQL, or SQL Server
+
+<Tip>
+  For local development, we recommend using **Laravel Sail** for a Docker-based environment, or **Laravel Valet** for macOS users.
+</Tip>
+
+## Installation steps
+
+<Steps>
+  <Step title="Clone the repository">
+    First, clone the LaraCMS repository from GitHub:
+
+    ```bash
+    git clone https://github.com/Vilkrin/LaraCMS.git
+    cd LaraCMS
+    ```
+
+    <Warning>
+      If you're contributing to the project, create a new branch instead of working directly on main:
+      
+      ```bash
+      git checkout -b feat/your-feature
+      # or
+      git checkout -b fix/your-fix
+      ```
+    </Warning>
+  </Step>
+
+  <Step title="Install dependencies">
+    Install both PHP and JavaScript dependencies:
+
+    <CodeGroup>
+      ```bash Composer & NPM
+      composer install
+      npm install
+      ```
+
+      ```bash Using Yarn
+      composer install
+      yarn install
+      ```
+    </CodeGroup>
+
+    This will install all required packages including:
+    - Laravel framework and core packages
+    - Livewire and Flux UI components
+    - Spatie packages for permissions and media
+    - Development tools and testing frameworks
+  </Step>
+
+  <Step title="Configure environment">
+    Copy the example environment file and generate your application key:
+
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
+
+    The `.env` file contains all your application configuration. See the [Configuration](/configuration) guide for detailed settings.
+  </Step>
+
+  <Step title="Set up the database">
+    LaraCMS supports multiple database systems. Choose the one that fits your needs:
+
+    <Tabs>
+      <Tab title="SQLite (Default)">
+        SQLite is the default database for quick setup:
+
+        ```bash
+        touch database/database.sqlite
+        ```
+
+        Your `.env` file should have:
+        
+        ```bash .env
+        DB_CONNECTION=sqlite
+        ```
+
+        <Info>
+          SQLite is perfect for development and small deployments. No additional database server required!
+        </Info>
+      </Tab>
+
+      <Tab title="MySQL">
+        For MySQL, update your `.env` file:
+
+        ```bash .env
+        DB_CONNECTION=mysql
+        DB_HOST=127.0.0.1
+        DB_PORT=3306
+        DB_DATABASE=laracms
+        DB_USERNAME=root
+        DB_PASSWORD=
+        ```
+
+        Then create the database:
+        
+        ```bash
+        mysql -u root -p -e "CREATE DATABASE laracms;"
+        ```
+      </Tab>
+
+      <Tab title="PostgreSQL">
+        For PostgreSQL, update your `.env` file:
+
+        ```bash .env
+        DB_CONNECTION=pgsql
+        DB_HOST=127.0.0.1
+        DB_PORT=5432
+        DB_DATABASE=laracms
+        DB_USERNAME=postgres
+        DB_PASSWORD=
+        ```
+
+        Then create the database:
+        
+        ```bash
+        psql -U postgres -c "CREATE DATABASE laracms;"
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Run migrations">
+    Create the database tables and structure:
+
+    ```bash
+    php artisan migrate
+    ```
+
+    This creates all necessary tables for:
+    - User authentication and profiles
+    - Roles and permissions
+    - Blog posts, categories, and tags
+    - Gallery albums and photos
+    - Media library
+  </Step>
+
+  <Step title="Link storage">
+    Create a symbolic link for public file access:
+
+    ```bash
+    php artisan storage:link
+    ```
+
+    This allows uploaded media files to be accessible from the web.
+  </Step>
+
+  <Step title="Start the development server">
+    You can now start the application using the built-in development command:
+
+    ```bash
+    composer run dev
+    ```
+
+    This single command starts:
+    - **PHP development server** on http://localhost:8000
+    - **Queue worker** for background jobs
+    - **Vite dev server** for hot module replacement
+
+    <Tip>
+      The `composer run dev` command uses `concurrently` to run all three services in one terminal window. You'll see color-coded output for each service.
+    </Tip>
+
+    Alternatively, run services separately:
+
+    <CodeGroup>
+      ```bash All Services (Recommended)
+      composer run dev
+      ```
+
+      ```bash Separate Terminals
+      # Terminal 1: PHP server
+      php artisan serve
+
+      # Terminal 2: Queue worker
+      php artisan queue:listen --tries=1
+
+      # Terminal 3: Vite dev server
+      npm run dev
+      ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## Verify installation
+
+Once the development server is running, visit http://localhost:8000 in your browser. You should see the LaraCMS homepage.
+
+<Check>
+  **Installation successful!** You can now proceed to [First steps](/first-steps) to create your admin account and configure your site.
+</Check>
+
+## Production deployment
+
+For production environments, follow these additional steps:
+
+<Steps>
+  <Step title="Optimize configuration">
+    ```bash
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+    ```
+  </Step>
+
+  <Step title="Build assets">
+    ```bash
+    npm run build
+    ```
+  </Step>
+
+  <Step title="Set up queue worker">
+    Configure a process manager like Supervisor to keep the queue worker running:
+
+    ```bash
+    php artisan queue:work --tries=3
+    ```
+  </Step>
+
+  <Step title="Configure web server">
+    Point your web server (Nginx, Apache) to the `public` directory and ensure proper permissions:
+
+    ```bash
+    chmod -R 755 storage bootstrap/cache
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Remember to set `APP_ENV=production` and `APP_DEBUG=false` in your production `.env` file for security and performance.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Permission errors">
+    If you encounter permission errors, ensure the web server has write access to storage directories:
+
+    ```bash
+    chmod -R 775 storage bootstrap/cache
+    chown -R www-data:www-data storage bootstrap/cache
+    ```
+  </Accordion>
+
+  <Accordion title="Database connection failed">
+    - Verify your database credentials in `.env`
+    - Ensure the database server is running
+    - For SQLite, check that the database file exists and is writable
+  </Accordion>
+
+  <Accordion title="Composer dependencies conflict">
+    If you encounter dependency conflicts:
+
+    ```bash
+    composer install --ignore-platform-reqs
+    ```
+
+    Or update to the latest compatible versions:
+
+    ```bash
+    composer update
+    ```
+  </Accordion>
+
+  <Accordion title="NPM installation issues">
+    Clear npm cache and reinstall:
+
+    ```bash
+    npm cache clean --force
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Configure environment variables and application settings
+  </Card>
+  <Card title="First steps" icon="rocket" href="/first-steps">
+    Create your admin account and start using LaraCMS
+  </Card>
+</CardGroup>

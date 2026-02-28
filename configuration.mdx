@@ -1,0 +1,405 @@
+---
+title: Configuration
+description: Configure LaraCMS environment variables and application settings
+---
+
+## Environment configuration
+
+LaraCMS uses a `.env` file to store environment-specific configuration. This file is created from `.env.example` during installation and should never be committed to version control.
+
+<Warning>
+  Never commit your `.env` file to version control. It contains sensitive information like API keys and database credentials.
+</Warning>
+
+## Application settings
+
+### Basic configuration
+
+These are the fundamental settings for your LaraCMS installation:
+
+```bash .env
+APP_NAME="LaraCMS"
+APP_ENV=local
+APP_KEY=base64:your-generated-key
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+```
+
+<ParamField path="APP_NAME" type="string" default="Laravel">
+  The name of your application, displayed in emails and the admin interface
+</ParamField>
+
+<ParamField path="APP_ENV" type="string" default="local">
+  The environment your application is running in: `local`, `staging`, or `production`
+</ParamField>
+
+<ParamField path="APP_KEY" type="string" required>
+  Application encryption key. Generate with `php artisan key:generate`
+</ParamField>
+
+<ParamField path="APP_DEBUG" type="boolean" default="true">
+  Enable detailed error messages. Set to `false` in production
+</ParamField>
+
+<ParamField path="APP_URL" type="string" required>
+  The base URL of your application. Used for generating links and sitemaps
+</ParamField>
+
+### Localization
+
+```bash .env
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_US
+```
+
+<ParamField path="APP_LOCALE" type="string" default="en">
+  Default language for your application
+</ParamField>
+
+<ParamField path="APP_FALLBACK_LOCALE" type="string" default="en">
+  Fallback language when translations are missing
+</ParamField>
+
+<ParamField path="APP_FAKER_LOCALE" type="string" default="en_US">
+  Locale for generating fake data in development and testing
+</ParamField>
+
+## Database configuration
+
+LaraCMS supports multiple database systems. Choose the one that best fits your needs.
+
+<Tabs>
+  <Tab title="SQLite">
+    SQLite is the default database, perfect for development and small deployments:
+
+    ```bash .env
+    DB_CONNECTION=sqlite
+    ```
+
+    <Info>
+      When using SQLite, other database variables (HOST, PORT, etc.) are ignored. Just ensure the `database/database.sqlite` file exists.
+    </Info>
+  </Tab>
+
+  <Tab title="MySQL">
+    For MySQL databases:
+
+    ```bash .env
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=laracms
+    DB_USERNAME=root
+    DB_PASSWORD=your-password
+    ```
+  </Tab>
+
+  <Tab title="PostgreSQL">
+    For PostgreSQL databases:
+
+    ```bash .env
+    DB_CONNECTION=pgsql
+    DB_HOST=127.0.0.1
+    DB_PORT=5432
+    DB_DATABASE=laracms
+    DB_USERNAME=postgres
+    DB_PASSWORD=your-password
+    ```
+  </Tab>
+
+  <Tab title="SQL Server">
+    For Microsoft SQL Server:
+
+    ```bash .env
+    DB_CONNECTION=sqlsrv
+    DB_HOST=127.0.0.1
+    DB_PORT=1433
+    DB_DATABASE=laracms
+    DB_USERNAME=sa
+    DB_PASSWORD=your-password
+    ```
+  </Tab>
+</Tabs>
+
+## Session and cache
+
+### Session configuration
+
+```bash .env
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
+```
+
+<ParamField path="SESSION_DRIVER" type="string" default="database">
+  Where sessions are stored: `file`, `cookie`, `database`, `memcached`, `redis`
+</ParamField>
+
+<ParamField path="SESSION_LIFETIME" type="integer" default="120">
+  Session lifetime in minutes
+</ParamField>
+
+<Tip>
+  Using `database` for sessions is recommended for production as it's more reliable and allows session management across multiple servers.
+</Tip>
+
+### Cache configuration
+
+```bash .env
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
+
+<ParamField path="CACHE_STORE" type="string" default="database">
+  Cache driver: `file`, `database`, `memcached`, `redis`
+</ParamField>
+
+<ParamField path="QUEUE_CONNECTION" type="string" default="database">
+  Queue driver for background jobs: `sync`, `database`, `redis`, `sqs`
+</ParamField>
+
+## Mail configuration
+
+Configure email sending for user notifications and password resets:
+
+```bash .env
+MAIL_MAILER=log
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_FROM_ADDRESS="hello@example.com"
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+<ParamField path="MAIL_MAILER" type="string" default="log">
+  Mail driver: `smtp`, `sendmail`, `mailgun`, `ses`, `postmark`, `log`
+</ParamField>
+
+<Info>
+  The `log` driver is useful for development - emails are written to `storage/logs/laravel.log` instead of being sent.
+</Info>
+
+<Tabs>
+  <Tab title="SMTP">
+    For standard SMTP servers:
+
+    ```bash .env
+    MAIL_MAILER=smtp
+    MAIL_HOST=smtp.mailtrap.io
+    MAIL_PORT=2525
+    MAIL_USERNAME=your-username
+    MAIL_PASSWORD=your-password
+    MAIL_ENCRYPTION=tls
+    MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+    MAIL_FROM_NAME="${APP_NAME}"
+    ```
+  </Tab>
+
+  <Tab title="Mailgun">
+    For Mailgun:
+
+    ```bash .env
+    MAIL_MAILER=mailgun
+    MAILGUN_DOMAIN=your-domain.com
+    MAILGUN_SECRET=your-api-key
+    MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+    MAIL_FROM_NAME="${APP_NAME}"
+    ```
+  </Tab>
+
+  <Tab title="Amazon SES">
+    For Amazon SES:
+
+    ```bash .env
+    MAIL_MAILER=ses
+    AWS_ACCESS_KEY_ID=your-key-id
+    AWS_SECRET_ACCESS_KEY=your-secret-key
+    AWS_DEFAULT_REGION=us-east-1
+    MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+    MAIL_FROM_NAME="${APP_NAME}"
+    ```
+  </Tab>
+</Tabs>
+
+## Media library
+
+Configure media storage and processing:
+
+```bash .env
+FILESYSTEM_DISK=local
+MEDIA_DISK=public
+```
+
+<ParamField path="FILESYSTEM_DISK" type="string" default="local">
+  Default filesystem disk: `local`, `public`, `s3`
+</ParamField>
+
+<ParamField path="MEDIA_DISK" type="string" default="public">
+  Disk for media library files (uses Spatie Media Library)
+</ParamField>
+
+The media library configuration is located in `config/media-library.php`:
+
+```php config/media-library.php
+'disk_name' => env('MEDIA_DISK', 'public'),
+'max_file_size' => 1024 * 1024 * 10, // 10MB
+'queue_conversions_by_default' => true,
+```
+
+<Warning>
+  The default maximum file size is 10MB. Increase this if you need to upload larger images:
+  
+  ```php
+  'max_file_size' => 1024 * 1024 * 50, // 50MB
+  ```
+</Warning>
+
+### Amazon S3 storage
+
+For cloud storage using Amazon S3:
+
+```bash .env
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=your-key-id
+AWS_SECRET_ACCESS_KEY=your-secret-key
+AWS_DEFAULT_REGION=us-east-1
+AWS_BUCKET=your-bucket-name
+AWS_USE_PATH_STYLE_ENDPOINT=false
+```
+
+## Security services
+
+### Laravel Nightwatch
+
+Nightwatch provides application monitoring and error tracking:
+
+```bash .env
+NIGHTWATCH_TOKEN=your-api-key
+```
+
+<ParamField path="NIGHTWATCH_TOKEN" type="string">
+  Your Nightwatch API token for application monitoring
+</ParamField>
+
+<Info>
+  Get your Nightwatch token from [nightwatch.io](https://nightwatch.io) after creating an account.
+</Info>
+
+### Cloudflare Turnstile
+
+Turnstile provides bot protection for forms:
+
+```bash .env
+TURNSTILE_SITE_KEY="your-site-key"
+TURNSTILE_SECRET_KEY="your-secret-key"
+```
+
+<ParamField path="TURNSTILE_SITE_KEY" type="string">
+  Public site key from Cloudflare Turnstile dashboard
+</ParamField>
+
+<ParamField path="TURNSTILE_SECRET_KEY" type="string">
+  Secret key from Cloudflare Turnstile dashboard
+</ParamField>
+
+<Tip>
+  The default values (`1x00000000000000000000AA` and `2x0000000000000000000000000000000AA`) are Cloudflare's test keys that always pass validation. Replace them with real keys in production.
+</Tip>
+
+### Cookie consent
+
+```bash .env
+COOKIEBOT_ID=your-cookiebot-id
+```
+
+<ParamField path="COOKIEBOT_ID" type="string">
+  Your Cookiebot domain group ID for GDPR cookie consent
+</ParamField>
+
+## Performance optimization
+
+### PHP configuration
+
+```bash .env
+PHP_CLI_SERVER_WORKERS=4
+BCRYPT_ROUNDS=12
+```
+
+<ParamField path="PHP_CLI_SERVER_WORKERS" type="integer" default="4">
+  Number of worker processes for PHP's built-in server
+</ParamField>
+
+<ParamField path="BCRYPT_ROUNDS" type="integer" default="12">
+  Password hashing complexity. Higher is more secure but slower
+</ParamField>
+
+### Logging
+
+```bash .env
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_DEPRECATIONS_CHANNEL=null
+LOG_LEVEL=debug
+```
+
+<ParamField path="LOG_LEVEL" type="string" default="debug">
+  Minimum log level: `debug`, `info`, `notice`, `warning`, `error`, `critical`
+</ParamField>
+
+<Warning>
+  In production, set `LOG_LEVEL=error` to reduce log file size and improve performance.
+</Warning>
+
+## Queue workers
+
+The queue system processes background jobs for media conversions and email sending:
+
+```bash .env
+QUEUE_CONNECTION=database
+MEDIA_QUEUE=
+```
+
+Start the queue worker:
+
+```bash
+php artisan queue:listen --tries=1
+```
+
+For production, use a process supervisor like Supervisor to keep the queue worker running.
+
+## Vite configuration
+
+Frontend asset building is configured in `vite.config.js`:
+
+```javascript vite.config.js
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+
+export default defineConfig({
+    plugins: [
+        laravel({
+            input: ['resources/css/app.css', 'resources/js/app.js'],
+            refresh: true,
+        }),
+    ],
+});
+```
+
+```bash .env
+VITE_APP_NAME="${APP_NAME}"
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="First steps" icon="rocket" href="/first-steps">
+    Create your admin account and configure initial settings
+  </Card>
+  <Card title="Admin panel" icon="gauge" href="/admin/dashboard">
+    Explore the admin dashboard and features
+  </Card>
+</CardGroup>

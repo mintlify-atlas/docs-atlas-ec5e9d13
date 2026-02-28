@@ -1,0 +1,224 @@
+---
+title: 'User Model'
+description: 'User authentication model with roles, permissions, and media management'
+---
+
+## Overview
+
+The `User` model extends Laravel's `Authenticatable` class and implements email verification and media management capabilities. It uses Spatie's Permission package for role-based access control and Media Library for avatar management.
+
+**Namespace:** `App\Models\User`
+
+**Extends:** `Illuminate\Foundation\Auth\User as Authenticatable`
+
+**Implements:** 
+- `Illuminate\Contracts\Auth\MustVerifyEmail`
+- `Spatie\MediaLibrary\HasMedia`
+
+**Traits:**
+- `HasFactory` - Model factory support
+- `HasRoles` - Spatie Permission package for roles and permissions
+- `Notifiable` - Laravel notification support
+- `InteractsWithMedia` - Spatie Media Library integration
+
+## Properties
+
+### Fillable Attributes
+
+<ParamField path="name" type="string" required>
+  The user's full name
+</ParamField>
+
+<ParamField path="email" type="string" required>
+  The user's email address (used for authentication)
+</ParamField>
+
+<ParamField path="password" type="string" required>
+  The user's hashed password
+</ParamField>
+
+### Hidden Attributes
+
+These attributes are automatically hidden from JSON serialization:
+
+<ParamField path="password" type="string">
+  Hidden from serialization for security
+</ParamField>
+
+<ParamField path="remember_token" type="string">
+  Hidden from serialization for security
+</ParamField>
+
+### Casts
+
+<ParamField path="email_verified_at" type="datetime">
+  Automatically cast to Carbon datetime instance
+</ParamField>
+
+<ParamField path="password" type="hashed">
+  Automatically hashed when set
+</ParamField>
+
+## Relationships
+
+### links()
+
+**Type:** `hasMany`
+
+**Related Model:** `App\Models\Link`
+
+**Description:** Returns all URL shortener links created by this user.
+
+```php
+public function links()
+{
+    return $this->hasMany(Link::class);
+}
+```
+
+## Methods
+
+### initials()
+
+**Returns:** `string`
+
+**Description:** Generates the user's initials from their name by taking the first letter of each word.
+
+```php
+public function initials(): string
+{
+    return Str::of($this->name)
+        ->explode(' ')
+        ->map(fn(string $name) => Str::of($name)->substr(0, 1))
+        ->implode('');
+}
+```
+
+**Example:**
+
+```php
+$user = User::find(1);
+echo $user->initials(); // "JD" for "John Doe"
+```
+
+### registerMediaCollections()
+
+**Returns:** `void`
+
+**Description:** Registers the 'avatars' media collection for user profile pictures. This collection is configured as single file, meaning only one avatar can be assigned at a time.
+
+```php
+public function registerMediaCollections(): void
+{
+    $this->addMediaCollection('avatars')->singleFile();
+}
+```
+
+### registerMediaConversions()
+
+**Parameters:**
+- `$media` - `Spatie\MediaLibrary\MediaCollections\Models\Media|null`
+
+**Returns:** `void`
+
+**Description:** Defines image conversions for uploaded avatars. Creates a 'preview' conversion that fits the image to 300x300 pixels.
+
+```php
+public function registerMediaConversions(?Media $media = null): void
+{
+    $this
+        ->addMediaConversion('preview')
+        ->fit(Fit::Contain, 300, 300)
+        ->nonQueued();
+}
+```
+
+## Usage Examples
+
+### Creating a User
+
+```php
+use App\Models\User;
+
+$user = User::create([
+    'name' => 'John Doe',
+    'email' => 'john@example.com',
+    'password' => 'secret123',
+]);
+```
+
+### Assigning Roles and Permissions
+
+```php
+// Assign a role
+$user->assignRole('admin');
+
+// Give permission
+$user->givePermissionTo('edit posts');
+
+// Check permissions
+if ($user->hasPermissionTo('edit posts')) {
+    // User can edit posts
+}
+
+// Check roles
+if ($user->hasRole('admin')) {
+    // User is an admin
+}
+```
+
+### Working with Avatars
+
+```php
+// Add an avatar
+$user->addMedia($request->file('avatar'))
+    ->toMediaCollection('avatars');
+
+// Get avatar URL
+$avatarUrl = $user->getFirstMediaUrl('avatars');
+
+// Get preview conversion
+$previewUrl = $user->getFirstMediaUrl('avatars', 'preview');
+
+// Check if user has avatar
+if ($user->hasMedia('avatars')) {
+    // Avatar exists
+}
+```
+
+### Getting User Initials
+
+```php
+$user = User::find(1);
+$initials = $user->initials();
+
+// Use in views
+<div class="avatar">{{ $user->initials() }}</div>
+```
+
+### Accessing User Links
+
+```php
+$user = User::find(1);
+$links = $user->links;
+
+// Count user's links
+$linkCount = $user->links()->count();
+```
+
+## Database Schema
+
+The users table includes:
+
+- `id` - Primary key
+- `name` - User's full name
+- `email` - Unique email address
+- `email_verified_at` - Timestamp of email verification
+- `password` - Hashed password
+- `remember_token` - Remember me token
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
+
+## Related Models
+
+- [Link](/api/models/link) - URL shortener links created by users

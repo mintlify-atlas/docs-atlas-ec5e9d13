@@ -1,0 +1,148 @@
+---
+title: Admin Dashboard
+description: Overview of the LaraCMS admin dashboard and navigation
+---
+
+The Admin Dashboard is the central hub for managing your LaraCMS site. Access requires the `access.admin.panel` permission.
+
+## Accessing the Admin Panel
+
+The admin panel is available at `/admin` and requires:
+- Authenticated user account
+- Verified email address
+- `access.admin.panel` permission
+
+```php
+// Route definition (routes/web.php:71-111)
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware('auth', 'verified', 'permission:access.admin.panel')
+    ->group(function () {
+        // Admin routes
+    });
+```
+
+## Dashboard Overview
+
+The dashboard provides quick access to all administrative functions:
+
+<CardGroup cols={2}>
+  <Card title="Blog Management" icon="pen-to-square" href="/admin/blog-management">
+    Create and manage blog posts, categories, and tags
+  </Card>
+  <Card title="Gallery Management" icon="images" href="/admin/gallery-management">
+    Organize photos and albums for your gallery
+  </Card>
+  <Card title="User Management" icon="users" href="/admin/user-management">
+    Manage users, roles, and permissions
+  </Card>
+  <Card title="URL Tools" icon="link" href="/admin/url-tools">
+    URL shortener and redirect management
+  </Card>
+</CardGroup>
+
+## Key Features
+
+### Content Management
+- **Blog Posts**: Create, edit, and delete blog content
+- **Gallery**: Upload and organize photos into albums
+- **Pages**: Manage static pages (coming soon)
+
+### User Administration
+- **User Management**: Create, edit, ban, and delete users
+- **Role Management**: Define roles with custom permissions
+- **Permission Control**: Fine-grained access control using Spatie Permissions
+
+### URL Tools
+- **URL Shortener**: Create short links for marketing campaigns
+- **URL Redirects**: Manage redirects for SEO and migration
+
+## Navigation Structure
+
+The admin panel uses a consistent navigation pattern:
+
+```
+/admin                          → Dashboard home
+/admin/blog/posts               → Blog post list
+/admin/blog/create              → Create new post
+/admin/gallery/albums           → Album management
+/admin/gallery/photos           → Photo management
+/admin/users                    → User list
+/admin/roles                    → Role management
+/admin/url-shortener            → URL shortener tool
+/admin/url-redirect             → URL redirect tool
+```
+
+## Dashboard Controller
+
+The dashboard is rendered by the `DashboardController`:
+
+```php
+// app/Http/Controllers/Admin/DashboardController.php:8-14
+class DashboardController extends Controller
+{
+    public function dashboard()
+    {
+        return view('admin.dashboard');
+    }
+}
+```
+
+## Multi-Tenant Considerations
+
+As a SaaS platform, LaraCMS uses permission-based access control:
+
+<Warning>
+  The `access.admin.panel` permission is required for all admin routes. Users without this permission will receive a 403 Forbidden error.
+</Warning>
+
+### Role-Based Access
+
+- **Super Admin**: Full system access (cannot be removed)
+- **Admin**: Standard admin access
+- **Editor**: Content management only
+- **User**: No admin panel access
+
+## Quick Actions
+
+Common administrative tasks:
+
+<Steps>
+  <Step title="Create Blog Post">
+    Navigate to Blog → Create New Post
+  </Step>
+  <Step title="Upload Photos">
+    Go to Gallery → Photos → Upload
+  </Step>
+  <Step title="Manage Users">
+    Access Users → View all users with search and sort
+  </Step>
+  <Step title="Configure Roles">
+    Visit Roles → Create/Edit roles and assign permissions
+  </Step>
+</Steps>
+
+## Security Features
+
+### Middleware Protection
+All admin routes are protected by three middleware layers:
+1. `auth` - Requires authentication
+2. `verified` - Requires verified email
+3. `permission:access.admin.panel` - Requires admin permission
+
+### Session Management
+Admin sessions follow Laravel's standard session handling with additional security:
+- Automatic timeout after inactivity
+- Session regeneration on privilege changes
+- CSRF protection on all forms
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Blog Management" icon="book-open" href="/admin/blog-management">
+    Learn how to create and manage blog content
+  </Card>
+  <Card title="User Management" icon="user-shield" href="/admin/user-management">
+    Understand user administration and permissions
+  </Card>
+</CardGroup>

@@ -1,97 +1,92 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Welcome to LaraCMS
+description: A modern, open-source content management system built on Laravel 12
 ---
 
-## Setting up
+## What is LaraCMS?
 
-Get your documentation site up and running in minutes.
+LaraCMS is an open-source content management system built on the Laravel framework. It provides a user-friendly interface for managing and publishing content on the web, with powerful features for blogs, galleries, and user management.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+<Note>
+  LaraCMS is currently in **Early Alpha Development**. Features and APIs may change as the project evolves.
+</Note>
 
-## Make it yours
+## Key features
 
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Blog management" icon="newspaper" href="/features/blog">
+    Create and publish blog posts with categories, tags, and rich content editing
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Gallery system" icon="images" href="/features/gallery">
+    Manage images and albums with automatic optimization and responsive delivery
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="User management" icon="users" href="/admin/user-management">
+    Complete user management with roles, permissions, and authentication
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Admin dashboard" icon="gauge" href="/admin/dashboard">
+    Intuitive admin panel powered by Livewire and Tailwind CSS
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Tech stack
 
-Everything you need to create world-class documentation.
+LaraCMS is built with modern, industry-leading technologies:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **Laravel 12** - The latest version of the popular PHP framework
+- **Livewire** - Dynamic interfaces without leaving Laravel
+- **Livewire Flux & Flux Pro** - Beautiful UI components
+- **Tailwind CSS** - Utility-first CSS framework
+- **Spatie Laravel-Permission** - Role and permission management
+- **Spatie Media Library** - Advanced media handling
+- **Spatie Laravel Sitemap** - Automatic sitemap generation
+- **Laravel Nightwatch** - Application monitoring
 
-## Need inspiration?
+## Planned features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+LaraCMS is actively being developed with these features on the roadmap:
+
+<AccordionGroup>
+  <Accordion title="Custom pages">
+    Create and manage custom pages with flexible layouts and content blocks
+  </Accordion>
+  <Accordion title="Drag & drop menus">
+    Build custom navigation menus with an intuitive drag-and-drop interface
+  </Accordion>
+  <Accordion title="URL shortener">
+    Create and manage short URLs for marketing and tracking
+  </Accordion>
+  <Accordion title="URL redirects">
+    Manage redirects to maintain SEO and handle moved content
+  </Accordion>
+  <Accordion title="Plugin system">
+    Extend functionality with plugins and custom modules
+  </Accordion>
+  <Accordion title="Theme system">
+    Customize your site's appearance with themes
+  </Accordion>
+</AccordionGroup>
+
+## Getting started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get LaraCMS up and running in minutes
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Configure your environment and settings
+  </Card>
+  <Card title="First steps" icon="rocket" href="/first-steps">
+    Create your admin account and start managing content
+  </Card>
+  <Card title="Advanced" icon="code" href="/advanced/customization">
+    Explore advanced customization and development topics
+  </Card>
+</CardGroup>
+
+## Open source
+
+LaraCMS is licensed under the GNU General Public License v3.0. You're free to use, modify, and distribute it according to the terms of the license.
+
+<Info>
+  Visit the [GitHub repository](https://github.com/Vilkrin/LaraCMS) to contribute, report issues, or star the project.
+</Info>

@@ -1,0 +1,381 @@
+---
+title: 'Gallery Management'
+description: 'Organize photos into albums with Spatie Media Library integration'
+icon: 'images'
+---
+
+## Overview
+
+The Gallery feature provides a powerful photo management system with album organization. Built on Spatie Media Library, it supports automatic image conversions, thumbnails, and responsive image handling.
+
+## Database Structure
+
+<Tabs>
+  <Tab title="Albums Table">
+    The `album` table organizes photos into collections:
+
+    ```sql
+    album
+      - id: bigint (primary key)
+      - album_name: string (nullable)
+      - slug: string (unique, nullable)
+      - description: text (nullable)
+      - created_at: timestamp
+      - updated_at: timestamp
+    ```
+
+    **Auto-generated Slug**: Automatically created from `album_name` using `Str::slug()`
+
+    **Reference**: `database/migrations/2025_03_31_154244_create_album_table.php:14`
+  </Tab>
+
+  <Tab title="Photos Table">
+    The `photos` table stores photo metadata:
+
+    ```sql
+    photos
+      - id: bigint (primary key)
+      - title: string
+      - description: text (nullable)
+      - created_at: timestamp
+      - updated_at: timestamp
+    ```
+
+    **Note**: Actual image files are stored via Spatie Media Library in the `media` table.
+
+    **Reference**: `database/migrations/2025_05_29_172922_create_photos_table.php:14`
+  </Tab>
+
+  <Tab title="Album-Photo Pivot">
+    The `album_photo` table creates many-to-many relationships:
+
+    ```sql
+    album_photo
+      - id: bigint (primary key)
+      - album_id: bigint (foreign key to album, cascade on delete)
+      - photo_id: bigint (foreign key to photos, cascade on delete)
+      - created_at: timestamp
+      - updated_at: timestamp
+      - unique(album_id, photo_id)
+    ```
+
+    **Constraint**: A photo can only be added to an album once.
+
+    **Reference**: `database/migrations/2025_05_30_070106_create_album-photo_table.php:14`
+  </Tab>
+</Tabs>
+
+## Model Relationships
+
+### Album Model
+
+The `Album` model implements Spatie's `HasMedia` interface:
+
+```php
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+
+class Album extends Model implements HasMedia
+{
+    use InteractsWithMedia;
+
+    protected $table = 'album';
+    
+    protected $fillable = [
+        'album_name', 'slug', 'category', 'description'
+    ];
+
+    // Auto-generate slug when creating
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($album) {
+            if ($album->album_name) {
+                $album->slug = Str::slug($album->album_name);
+            }
+        });
+    }
+
+    // Use slug instead of ID in URLs
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
+
+    // Many-to-many relationship with photos
+    public function photos()
+    {
+        return $this->belongsToMany(Photo::class, 'album_photo');
+    }
+
+    // Media conversions for thumbnails
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('preview')
+            ->fit(Fit::Contain, 300, 300)
+            ->nonQueued();
+    }
+}
+```
+
+**Reference**: `app/Models/Album.php:12`
+
+### Photo Model
+
+The `Photo` model also integrates with Spatie Media Library:
+
+```php
+class Photo extends Model implements HasMedia
+{
+    use InteractsWithMedia;
+
+    protected $table = 'photos';
+    
+    protected $fillable = ['title', 'description'];
+
+    // Define media collection for images
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('images');
+    }
+
+    // Auto-generate preview thumbnails
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('preview')
+            ->fit(Fit::Contain, 300, 300)
+            ->nonQueued();
+    }
+
+    // Relationship to albums
+    public function albums()
+    {
+        return $this->belongsToMany(Album::class, 'album_photo', 'photo_id', 'album_id');
+    }
+}
+```
+
+**Reference**: `app/Models/Photo.php:11`
+
+## Spatie Media Library Integration
+
+<CardGroup cols={2}>
+  <Card title="Media Storage" icon="database">
+    Images are stored using Spatie's `media` table:
+
+    - Original files stored in filesystem
+    - Metadata tracked in database
+    - Automatic conversions generated
+    - Responsive image support
+  </Card>
+
+  <Card title="Image Conversions" icon="wand-magic-sparkles">
+    Automatic preview generation:
+
+    - **Preview Size**: 300x300 pixels
+    - **Fit Mode**: Contain (maintains aspect ratio)
+    - **Processing**: Non-queued (immediate)
+    - **Use Case**: Gallery thumbnails
+  </Card>
+</CardGroup>
+
+## Admin Workflows
+
+<Accordion title="Managing Albums">
+  ### Album Management
+
+  1. **View Albums**
+     - Navigate to `/admin/gallery/albums`
+     - See all albums with photo count
+     - Albums loaded with `photos` relationship and media
+
+  2. **Create Album**
+     - Resource route: `POST /admin/gallery/albums`
+     - Provide album name (slug auto-generated)
+     - Add optional description
+
+  3. **Album Features**
+     - **Slug-based URLs**: SEO-friendly album routes like `/gallery/album/{slug}`
+     - **Photo Count**: Track number of photos per album
+     - **Cover Photo**: Set featured image for album preview
+
+  **Controller**: `Admin\AlbumController@index`  
+  **Reference**: `app/Http/Controllers/Admin/AlbumController.php:14`
+</Accordion>
+
+<Accordion title="Managing Photos">
+  ### Photo Management
+
+  1. **View All Photos**
+     - Route: `GET /admin/gallery/photos`
+     - Displays all photos with media relationships
+     - Shows preview thumbnails
+
+  2. **Upload New Photo**
+     - Route: `POST /admin/gallery/photos`
+     - Submit title and description
+     - Upload image file (processed by Spatie)
+
+  3. **Edit Photo Details**
+     - Route: `PATCH /admin/gallery/photos/{photo}`
+     - Update title and description
+     - Change album associations
+
+  4. **Delete Photo**
+     - Route: `DELETE /admin/gallery/photos/{photo}`
+     - Removes photo record and associated media files
+     - Automatically cleans up album relationships
+
+  **Controller**: `Admin\PhotoController`  
+  **Reference**: `app/Http/Controllers/Admin/PhotoController.php:15`
+</Accordion>
+
+<Accordion title="Assigning Photos to Albums">
+  ### Photo-Album Assignment
+
+  Photos can belong to multiple albums through the pivot table:
+
+  ```php
+  // Add photo to album
+  $album->photos()->attach($photoId);
+
+  // Remove photo from album
+  $album->photos()->detach($photoId);
+
+  // Sync album photos (replaces all)
+  $album->photos()->sync([1, 2, 3]);
+  ```
+
+  **Unique Constraint**: Each photo can only be added once per album.
+
+  **Reference**: `database/migrations/2025_05_30_070106_create_album-photo_table.php:20`
+</Accordion>
+
+## Frontend Display
+
+<Tabs>
+  <Tab title="Gallery Index">
+    **Route**: `GET /gallery`
+
+    Displays all albums to visitors:
+
+    - Album grid layout
+    - Cover image for each album
+    - Album name and description
+    - Photo count badge
+    - Links to album detail pages
+
+    **Controller**: `GalleryController@index`  
+    **Reference**: `routes/web.php:62`
+  </Tab>
+
+  <Tab title="Album Detail">
+    **Route**: `GET /gallery/album/{album:slug}`
+
+    Shows all photos in a specific album:
+
+    - Album header with name and description
+    - Grid of photo thumbnails
+    - Click to view full-size images
+    - Breadcrumb navigation
+
+    **Route Binding**: Uses album slug instead of ID
+
+    **Controller**: `GalleryController@album`  
+    **Reference**: `routes/web.php:63`
+  </Tab>
+
+  <Tab title="Single Image">
+    **Route**: `GET /gallery/album/{album:slug}/{image}`
+
+    Full-screen image viewer:
+
+    - High-resolution image display
+    - Image title and description
+    - Navigation to previous/next image
+    - Return to album link
+
+    **Additional Route**: `GET /image/{photo}` for direct photo access
+
+    **Controller**: `PhotoController@show` (Frontend)  
+    **Reference**: `routes/web.php:68`
+  </Tab>
+</Tabs>
+
+## Media Conversions
+
+Spatie Media Library automatically generates image versions:
+
+### Preview Conversion
+
+```php
+$this->addMediaConversion('preview')
+    ->fit(Fit::Contain, 300, 300)
+    ->nonQueued();
+```
+
+**Usage in Views**:
+
+```blade
+{{-- Original image --}}
+<img src="{{ $photo->getFirstMediaUrl('images') }}">
+
+{{-- Preview thumbnail --}}
+<img src="{{ $photo->getFirstMediaUrl('images', 'preview') }}">
+```
+
+**Reference**: `app/Models/Photo.php:27`
+
+## Key Routes
+
+### Admin Routes
+
+| Method | URI | Action | Description |
+|--------|-----|--------|-------------|
+| GET | `/admin/gallery/albums` | `AlbumController@index` | List all albums |
+| POST | `/admin/gallery/albums` | `AlbumController@store` | Create album |
+| GET | `/admin/gallery/albums/{album}` | `AlbumController@show` | Show album |
+| PATCH | `/admin/gallery/albums/{album}` | `AlbumController@update` | Update album |
+| DELETE | `/admin/gallery/albums/{album}` | `AlbumController@destroy` | Delete album |
+| GET | `/admin/gallery/photos` | `PhotoController@index` | List all photos |
+| POST | `/admin/gallery/photos` | `PhotoController@store` | Upload photo |
+| PATCH | `/admin/gallery/photos/{photo}` | `PhotoController@update` | Update photo |
+| DELETE | `/admin/gallery/photos/{photo}` | `PhotoController@destroy` | Delete photo |
+
+### Frontend Routes
+
+| Method | URI | Action | Description |
+|--------|-----|--------|-------------|
+| GET | `/gallery` | `GalleryController@index` | Gallery home |
+| GET | `/gallery/album/{album:slug}` | `GalleryController@album` | Album photos |
+| GET | `/gallery/album/{album:slug}/{image}` | `GalleryController@image` | Single image |
+| GET | `/image/{photo}` | `PhotoController@show` | Direct photo view |
+
+**Reference**: `routes/web.php:61-68`
+
+## Performance Considerations
+
+<CardGroup cols={2}>
+  <Card title="Eager Loading" icon="bolt">
+    The album index uses eager loading to prevent N+1 queries:
+
+    ```php
+    $albums = Album::with('cover_photo')
+        ->withCount('photos')
+        ->latest()
+        ->get();
+    ```
+
+    **Reference**: `app/Http/Controllers/Admin/AlbumController.php:16`
+  </Card>
+
+  <Card title="Media Collections" icon="layer-group">
+    Photos use dedicated media collection:
+
+    - Collection name: `images`
+    - Prevents media type mixing
+    - Enables collection-specific processing
+
+    **Reference**: `app/Models/Photo.php:23`
+  </Card>
+</CardGroup>

@@ -1,0 +1,382 @@
+---
+title: First steps
+description: Set up your LaraCMS installation and create your first admin account
+---
+
+## Overview
+
+After installing LaraCMS, you'll need to create your admin account and configure initial settings before you can start managing content.
+
+<Info>
+  This guide assumes you've completed the [installation](/installation) and [configuration](/configuration) steps.
+</Info>
+
+## Create your first user
+
+<Steps>
+  <Step title="Register through the web interface">
+    Navigate to your LaraCMS installation in your browser (typically http://localhost:8000) and click the **Register** link.
+
+    Fill in your details:
+    - **Name**: Your full name
+    - **Email**: Your email address (used for login)
+    - **Password**: A secure password
+
+    <Warning>
+      LaraCMS implements email verification (`MustVerifyEmail`). You'll need to verify your email address before accessing protected areas.
+    </Warning>
+  </Step>
+
+  <Step title="Verify your email">
+    Check your email inbox for a verification message. If you're using the default `log` mail driver during development, the verification link will be in `storage/logs/laravel.log`.
+
+    Click the verification link to activate your account.
+
+    <Tip>
+      For development, you can temporarily disable email verification by removing `verified` middleware from routes, but don't do this in production!
+    </Tip>
+  </Step>
+
+  <Step title="Assign Super Admin role">
+    After registering and verifying your email, assign yourself the Super Admin role using the artisan command:
+
+    ```bash
+    php artisan app:assign-super-admin your-email@example.com
+    ```
+
+    This command will:
+    - Find your user account by email
+    - Create the "Super Admin" role if it doesn't exist
+    - Assign the role to your account
+
+    <Check>
+      You should see: `User your-email@example.com has been assigned the Super Admin role.`
+    </Check>
+
+    <Note>
+      The Super Admin role is created automatically by the command using Spatie's Laravel-Permission package.
+    </Note>
+  </Step>
+</Steps>
+
+## Access the admin panel
+
+Once you have the Super Admin role, you can access the admin dashboard:
+
+```
+http://localhost:8000/admin
+```
+
+<Info>
+  The admin panel requires:
+  - Authentication (`auth` middleware)
+  - Email verification (`verified` middleware)  
+  - `access.admin.panel` permission
+  
+  All Super Admin users automatically have this permission.
+</Info>
+
+## Admin dashboard overview
+
+The admin dashboard provides access to all content management features:
+
+<CardGroup cols={2}>
+  <Card title="User management" icon="users">
+    View, create, edit, and delete users. Assign roles and permissions.
+  </Card>
+  <Card title="Roles & permissions" icon="shield">
+    Manage roles and granular permissions for access control.
+  </Card>
+  <Card title="Blog posts" icon="newspaper">
+    Create and manage blog posts with categories and tags.
+  </Card>
+  <Card title="Gallery" icon="images">
+    Upload and organize photos and albums.
+  </Card>
+  <Card title="URL tools" icon="link">
+    Manage URL shorteners and redirects (coming soon).
+  </Card>
+  <Card title="Settings" icon="gear">
+    Configure site-wide settings and preferences.
+  </Card>
+</CardGroup>
+
+## Create your first blog post
+
+Let's create your first blog post to get familiar with the content management system:
+
+<Steps>
+  <Step title="Navigate to blog posts">
+    From the admin dashboard, go to **Blog** → **Posts**.
+
+    ```
+    http://localhost:8000/admin/blog/posts
+    ```
+  </Step>
+
+  <Step title="Create new post">
+    Click **Create Post** to open the blog editor.
+
+    Fill in the post details:
+    - **Title**: Your post title
+    - **Content**: Rich text content using the editor
+    - **Category**: Select or create a category
+    - **Tags**: Add relevant tags
+    - **Featured Image**: Upload an image (optional)
+    - **Status**: Draft or Published
+
+    <Tip>
+      Start with a draft to preview before publishing. You can publish it later when ready.
+    </Tip>
+  </Step>
+
+  <Step title="Publish and view">
+    Click **Save** to create your post. If published, it will be visible at:
+
+    ```
+    http://localhost:8000/blog/your-post-slug
+    ```
+
+    The slug is automatically generated from your title.
+  </Step>
+</Steps>
+
+## Upload your first image
+
+The gallery system uses Spatie Media Library for powerful image management:
+
+<Steps>
+  <Step title="Access the gallery">
+    From the admin dashboard, go to **Gallery** → **Photos**.
+
+    ```
+    http://localhost:8000/admin/gallery/photos
+    ```
+  </Step>
+
+  <Step title="Upload photos">
+    Click **Upload Photo** and select an image file.
+
+    <Note>
+      The default maximum file size is 10MB. This can be configured in `config/media-library.php`.
+    </Note>
+
+    Supported formats:
+    - JPEG / JPG
+    - PNG
+    - GIF
+    - WebP
+    - SVG
+  </Step>
+
+  <Step title="Add metadata">
+    After uploading, add:
+    - **Title**: Image title
+    - **Description**: Alt text for accessibility and SEO
+    - **Album**: Assign to an album (optional)
+
+    The media library automatically generates:
+    - Responsive image conversions
+    - Thumbnails
+    - Optimized versions
+  </Step>
+</Steps>
+
+<Info>
+  Images are processed in the background using Laravel's queue system. Make sure your queue worker is running:
+  
+  ```bash
+  php artisan queue:listen --tries=1
+  ```
+</Info>
+
+## Manage users and permissions
+
+As a Super Admin, you can create additional users and control their access:
+
+<Steps>
+  <Step title="Create a new user">
+    Go to **Users** → **Create User**.
+
+    Fill in:
+    - Name
+    - Email
+    - Password
+    - Assign roles
+  </Step>
+
+  <Step title="Configure roles">
+    Navigate to **Roles & Permissions** to:
+    - Create custom roles (e.g., "Editor", "Author")
+    - Assign granular permissions
+    - Control access to different areas
+
+    <Tip>
+      LaraCMS uses Spatie Laravel-Permission for role-based access control. You can create complex permission hierarchies.
+    </Tip>
+  </Step>
+
+  <Step title="Assign permissions">
+    Available permissions include:
+    - `access.admin.panel` - Access admin dashboard
+    - `access.subscriber.area` - Access subscriber content
+    - Custom permissions you create
+
+    Roles inherit permissions, making management easier for teams.
+  </Step>
+</Steps>
+
+## Configure site settings
+
+### Update your profile
+
+Customize your user profile:
+
+1. Click your avatar in the top-right corner
+2. Select **Profile**
+3. Update your information:
+   - Name
+   - Email
+   - Password
+   - Avatar image (uses Spatie Media Library)
+
+### Generate sitemap
+
+Create a sitemap for search engines:
+
+```bash
+php artisan sitemap:generate
+```
+
+This command:
+- Crawls your public pages
+- Excludes admin and auth routes
+- Generates `public/sitemap.xml`
+
+<Note>
+  The sitemap excludes these paths by default:
+  - `/admin/*`
+  - `/login`
+  - `/register`
+  - `/confirm-password`
+  - `/verify-email`
+</Note>
+
+<Tip>
+  Schedule the sitemap to regenerate automatically by adding it to your task scheduler in `routes/console.php`:
+  
+  ```php
+  Schedule::command('sitemap:generate')->daily();
+  ```
+</Tip>
+
+## Production checklist
+
+Before deploying to production, ensure you:
+
+<Steps>
+  <Step title="Update environment">
+    ```bash .env
+    APP_ENV=production
+    APP_DEBUG=false
+    APP_URL=https://yourdomain.com
+    ```
+  </Step>
+
+  <Step title="Configure services">
+    - Set up real mail service (not `log`)
+    - Configure Cloudflare Turnstile with real keys
+    - Set Nightwatch token for monitoring
+    - Configure Cookiebot if handling EU traffic
+  </Step>
+
+  <Step title="Optimize performance">
+    ```bash
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+    npm run build
+    ```
+  </Step>
+
+  <Step title="Set up queue worker">
+    Configure a process supervisor (e.g., Supervisor) to keep your queue worker running:
+
+    ```bash
+    php artisan queue:work --tries=3
+    ```
+  </Step>
+
+  <Step title="Configure backups">
+    Set up regular database backups and media file backups.
+  </Step>
+
+  <Step title="Test email delivery">
+    Send a test email to verify your mail configuration works.
+  </Step>
+</Steps>
+
+## Common workflows
+
+<AccordionGroup>
+  <Accordion title="Adding a new admin user">
+    1. Have them register through the web interface
+    2. Verify their email
+    3. Run: `php artisan app:assign-super-admin their-email@example.com`
+    
+    Or assign a different role through the admin panel.
+  </Accordion>
+
+  <Accordion title="Managing blog categories">
+    1. Go to **Blog** → **Categories**
+    2. Create categories for organizing posts
+    3. Assign categories when creating/editing posts
+    
+    Categories help visitors browse related content.
+  </Accordion>
+
+  <Accordion title="Creating albums">
+    1. Go to **Gallery** → **Albums**
+    2. Create an album with title and slug
+    3. Upload photos and assign them to the album
+    4. Album URL: `/gallery/album/your-album-slug`
+  </Accordion>
+
+  <Accordion title="Troubleshooting permissions">
+    If a user can't access the admin panel:
+    
+    1. Verify email is verified
+    2. Check they have `access.admin.panel` permission
+    3. Assign Super Admin role if needed:
+       ```bash
+       php artisan app:assign-super-admin user@example.com
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Blog management" icon="newspaper" href="/features/blog">
+    Learn advanced blog features and content strategies
+  </Card>
+  <Card title="Gallery system" icon="images" href="/features/gallery">
+    Master image optimization and album organization
+  </Card>
+  <Card title="User roles" icon="shield" href="/users/roles-permissions">
+    Create custom roles and permission structures
+  </Card>
+  <Card title="API reference" icon="code" href="/api/models/user">
+    Integrate with LaraCMS programmatically
+  </Card>
+</CardGroup>
+
+## Getting help
+
+<Info>
+  Need help? Check out these resources:
+  
+  - [GitHub Issues](https://github.com/Vilkrin/LaraCMS/issues) - Report bugs and request features
+  - [Contributing Guide](https://github.com/Vilkrin/LaraCMS/blob/main/CONTRIBUTING.md) - Contribute to development
+  - [Security Policy](https://github.com/Vilkrin/LaraCMS/blob/main/SECURITY.md) - Report security vulnerabilities
+</Info>

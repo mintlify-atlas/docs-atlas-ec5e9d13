@@ -1,0 +1,168 @@
+---
+title: Gallery Controller
+description: API reference for GalleryController managing public gallery display
+---
+
+## GalleryController
+
+The `GalleryController` handles public-facing gallery operations for displaying albums and images to visitors.
+
+**Namespace:** `App\Http\Controllers\GalleryController`
+
+**Note:** This controller currently contains placeholder logic and is designed to be extended with actual album and image retrieval from the database.
+
+---
+
+### index()
+
+Display the main gallery index page with all albums.
+
+**Route:** `GET /gallery` (gallery.index)
+
+**Returns:** `View` - Gallery index page with albums
+
+**Example:**
+```php
+// Current implementation (placeholder)
+$albums = []; // Replace with actual album fetching logic
+return view('gallery.index', compact('albums'));
+```
+
+**Recommended Implementation:**
+```php
+$albums = Album::with('cover_photo')
+    ->withCount('photos')
+    ->where('is_published', true)
+    ->latest()
+    ->get();
+
+return view('gallery.index', compact('albums'));
+```
+
+**Source:** GalleryController.php:9
+
+---
+
+### album()
+
+Display a specific album and its images by slug.
+
+**Route:** `GET /gallery/album/{album:slug}` (gallery.album)
+
+<ParamField path="album" type="Album" required>
+  Album instance resolved by slug (route model binding)
+</ParamField>
+
+**Returns:** `View` - Album detail page with images
+
+**Example:**
+```php
+// Current implementation (placeholder)
+$album = []; // Replace with actual album fetching logic
+$images = []; // Replace with actual image fetching logic
+return view('gallery.album', compact('album', 'images'));
+```
+
+**Recommended Implementation:**
+```php
+public function album(Album $album)
+{
+    $images = $album->photos()
+        ->with('media')
+        ->where('is_published', true)
+        ->orderBy('order')
+        ->get();
+    
+    return view('gallery.album', compact('album', 'images'));
+}
+```
+
+**Source:** GalleryController.php:18
+
+---
+
+### image()
+
+Display a specific image within an album.
+
+**Route:** `GET /gallery/album/{album:slug}/{image}` (gallery.image)
+
+<ParamField path="album" type="Album" required>
+  Album instance resolved by slug
+</ParamField>
+
+<ParamField path="image" type="string|int" required>
+  Image identifier (ID or slug)
+</ParamField>
+
+**Returns:** `View` - Individual image display page
+
+**Example:**
+```php
+// Current implementation (placeholder)
+$image = []; // Replace with actual image fetching logic
+return view('gallery.image', compact('image'));
+```
+
+**Recommended Implementation:**
+```php
+public function image(Album $album, $imageSlug)
+{
+    $image = $album->photos()
+        ->with('media', 'comments')
+        ->where('slug', $imageSlug)
+        ->where('is_published', true)
+        ->firstOrFail();
+    
+    return view('gallery.image', compact('album', 'image'));
+}
+```
+
+**Source:** GalleryController.php:28
+
+---
+
+## Implementation Notes
+
+### Current State
+The GalleryController currently returns empty arrays as placeholders. This is intentional to allow for flexible implementation based on your specific database structure and requirements.
+
+### Route Model Binding
+The routes are configured to use slug-based model binding:
+```php
+Route::get('/gallery/album/{album:slug}', [GalleryController::class, 'album']);
+```
+
+This means Laravel will automatically resolve the Album model by its slug field.
+
+### Recommended Enhancements
+
+1. **Add Authorization Checks**
+```php
+if (!$album->is_published && !auth()->user()?->can('view-unpublished-albums')) {
+    abort(404);
+}
+```
+
+2. **Add Eager Loading**
+```php
+$albums = Album::with(['cover_photo', 'user'])
+    ->withCount('photos')
+    ->get();
+```
+
+3. **Add Caching**
+```php
+$albums = Cache::remember('gallery.albums', 3600, function () {
+    return Album::with('cover_photo')->get();
+});
+```
+
+---
+
+## Related Resources
+
+- [Admin Gallery Controller](/api/controllers/admin-controllers#gallerylcontroller)
+- [Album Model](/api/models/album)
+- [Photo Model](/api/models/photo)
+- [Admin Album Controller](/api/controllers/admin-controllers#albumcontroller)
