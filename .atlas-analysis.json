@@ -1,0 +1,136 @@
+{
+  "projectType": "saas",
+  "projectName": "LaraCMS",
+  "projectDescription": "An open-source content management system built on Laravel with blog, gallery, and user management features",
+  "theme": "maple",
+  "primaryColor": "#FF2D20",
+  "lightColor": "#FFED4E",
+  "darkColor": "#18181B",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "configuration",
+              "first-steps"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/blog",
+              "features/gallery",
+              "features/pages",
+              "features/menus",
+              "features/media-library"
+            ]
+          },
+          {
+            "group": "User Management",
+            "pages": [
+              "users/authentication",
+              "users/roles-permissions",
+              "users/user-profiles"
+            ]
+          },
+          {
+            "group": "Admin Panel",
+            "pages": [
+              "admin/dashboard",
+              "admin/blog-management",
+              "admin/gallery-management",
+              "admin/user-management",
+              "admin/url-tools"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/customization",
+              "advanced/livewire-components",
+              "advanced/commands"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Models",
+            "pages": [
+              "api/models/user",
+              "api/models/post",
+              "api/models/album",
+              "api/models/photo",
+              "api/models/page"
+            ]
+          },
+          {
+            "group": "Controllers",
+            "pages": [
+              "api/controllers/blog-controller",
+              "api/controllers/gallery-controller",
+              "api/controllers/admin-controllers"
+            ]
+          },
+          {
+            "group": "Livewire Components",
+            "pages": [
+              "api/livewire/admin-components",
+              "api/livewire/auth-components",
+              "api/livewire/frontend-components"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Blog management with categories and tags",
+    "Photo gallery with albums",
+    "User authentication and email verification",
+    "Role-based access control with Spatie Permission",
+    "Media library integration with Spatie Media Library",
+    "Admin dashboard with content management",
+    "URL shortener and redirects",
+    "Custom page creation",
+    "Dynamic menu management",
+    "Livewire components for reactive UI",
+    "Sitemap generation"
+  ],
+  "publicApiSurface": [
+    "App\\Models\\User",
+    "App\\Models\\Post",
+    "App\\Models\\Album",
+    "App\\Models\\Photo",
+    "App\\Models\\Page",
+    "App\\Models\\Menu",
+    "App\\Models\\MenuItem",
+    "App\\Models\\BlogCategory",
+    "App\\Models\\Tag",
+    "App\\Models\\Link",
+    "App\\Http\\Controllers\\BlogController",
+    "App\\Http\\Controllers\\PostController",
+    "App\\Http\\Controllers\\GalleryController",
+    "App\\Http\\Controllers\\PageController",
+    "App\\Http\\Controllers\\Admin\\DashboardController",
+    "App\\Http\\Controllers\\Admin\\AlbumController",
+    "App\\Http\\Controllers\\Admin\\PhotoController",
+    "App\\Http\\Controllers\\Admin\\URLShortener",
+    "App\\Http\\Controllers\\Admin\\URLRedirect",
+    "App\\Livewire\\Admin\\UserList",
+    "App\\Livewire\\Admin\\BlogEdit",
+    "App\\Livewire\\Admin\\CreateUser",
+    "App\\Livewire\\Admin\\EditUser",
+    "App\\Livewire\\Auth\\Login",
+    "App\\Livewire\\Auth\\Register",
+    "App\\Console\\Commands\\AssignSuperAdmin",
+    "App\\Console\\Commands\\GenerateSitemap"
+  ]
+}
