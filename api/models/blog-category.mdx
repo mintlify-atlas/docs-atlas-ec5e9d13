@@ -1,0 +1,96 @@
+---
+title: BlogCategory model
+description: Blog category model for organizing posts
+---
+
+## Overview
+
+The `BlogCategory` model represents a category for blog posts in LaraCMS. Categories help organize posts into logical groupings, and posts can belong to multiple categories through a many-to-many relationship.
+
+**Namespace:** `App\Models\BlogCategory`
+
+**File:** `app/Models/BlogCategory.php:7`
+
+## Properties
+
+### Fillable attributes
+
+<ParamField path="name" type="string" required>
+  The name of the category (e.g., "Technology", "Tutorials", "News")
+</ParamField>
+
+## Relationships
+
+### posts()
+
+Many-to-many relationship with the Post model.
+
+**Returns:** `BelongsToMany<Post>`
+
+**Pivot table:** `blog_category_post`
+
+```php
+// Get all posts in a category
+$category = BlogCategory::find(1);
+$posts = $category->posts;
+
+// Get categories with post count
+$categories = BlogCategory::withCount('posts')->get();
+```
+
+## Usage examples
+
+### Creating a category
+
+```php
+$category = BlogCategory::create([
+    'name' => 'Laravel Development'
+]);
+```
+
+### Assigning categories to a post
+
+```php
+$post = Post::find(1);
+$post->blogCategories()->attach([1, 2, 3]);
+
+// Or sync categories (replaces existing)
+$post->blogCategories()->sync([1, 2]);
+```
+
+### Querying posts by category
+
+```php
+// Get all posts in a specific category
+$categoryPosts = BlogCategory::find(1)->posts()->paginate(10);
+
+// Get posts that have any of multiple categories
+$posts = Post::whereHas('blogCategories', function($query) {
+    $query->whereIn('blog_categories.id', [1, 2, 3]);
+})->get();
+```
+
+## Database schema
+
+The `blog_categories` table contains:
+
+- `id` - Primary key
+- `name` - Category name (string)
+- `created_at` - Timestamp
+- `updated_at` - Timestamp
+
+The pivot table `blog_category_post` contains:
+
+- `blog_category_id` - Foreign key to blog_categories
+- `post_id` - Foreign key to posts
+
+## Related documentation
+
+<CardGroup cols={2}>
+  <Card title="Post model" icon="newspaper" href="/api/models/post">
+    View Post model documentation
+  </Card>
+  <Card title="Blog feature" icon="blog" href="/features/blog">
+    Learn about the blog feature
+  </Card>
+</CardGroup>

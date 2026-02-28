@@ -78,9 +78,14 @@
             "pages": [
               "api/models/user",
               "api/models/post",
+              "api/models/blog-category",
+              "api/models/tag",
               "api/models/album",
               "api/models/photo",
-              "api/models/page"
+              "api/models/page",
+              "api/models/menu",
+              "api/models/menu-item",
+              "api/models/link"
             ]
           },
           {
